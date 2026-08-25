@@ -14,18 +14,49 @@
     <section class="card hero"><h1>김해시피클볼협회<br>김해시체육회 회원종목단체 가입 동의서</h1><p>아래 내용을 확인한 뒤 소속 클럽명, 성명, 서명을 입력해 주세요. 제출된 서명은 김해시피클볼협회의 김해시체육회 회원종목단체 가입을 위한 행정자료로 취합됩니다.</p><div class="notice"><b>동의 내용</b><br>본인은 김해시피클볼협회가 김해시체육회 회원종목단체로 가입하는 것에 동의하며, 가입 신청 및 관련 행정 절차를 위하여 본인의 성명, 소속 클럽명 및 전자서명이 서명부와 제출자료에 활용되는 것에 동의합니다.</div></section>
     <section class="card"><form id="signForm"><div class="grid"><div><label for="club">클럽명</label><select class="input" id="club" required><option value="">클럽 선택</option><option value="율하 피클볼">율하 피클볼</option><option value="장유 피클볼">장유 피클볼</option><option value="진례모던 피클볼">진례모던 피클볼</option><option value="김해피클볼 클럽">김해피클볼 클럽</option></select></div><div><label for="name">성명</label><input class="input" id="name" autocomplete="name" placeholder="예: 홍길동" required></div></div><div class="agreeBox"><input id="agree" type="checkbox" required><label for="agree" style="margin:0;font-weight:800;line-height:1.45">위 동의 내용을 확인했으며, 김해시피클볼협회의 김해시체육회 회원종목단체 가입에 동의합니다.</label></div><label>전자서명</label><div class="sigWrap"><div class="sigHead"><span>아래 흰 칸에 손가락 또는 마우스로 서명</span><button type="button" class="clearBtn" id="clearSig">서명 지우기</button></div><canvas id="sigCanvas"></canvas></div><div class="hint">서명은 이미지로 저장되며, 제출일시와 함께 취합됩니다.</div><button class="submit" id="submitBtn" type="submit">동의 서명 제출</button><div id="userMsg" class="msg"></div></form></section><div class="footer">Firebase Firestore 저장 · Cloudflare Workers Pages 배포용 단일 HTML · CDN compat SDK 최종본</div>
   </div>
-  <div class="modal" id="adminModal"><div class="modalBox"><div class="modalTop"><h2 style="margin:0">관리자 취합 화면</h2><button class="x" id="closeAdmin">×</button></div><div id="loginBox"><label for="adminPw">관리자 비밀번호</label><input class="input" id="adminPw" type="password" placeholder="관리자 비밀번호 입력"><button class="submit" id="adminLogin" type="button">확인</button><div class="hint">기본 비밀번호: 0000</div></div><div id="adminPanel" class="hidden"><div class="printOnly" style="display:none;text-align:center;margin:0 0 18px"><h1 style="font-size:24px;margin:0 0 8px">김해시피클볼협회 김해시체육회 회원종목단체 가입 동의 서명부</h1><div style="font-size:13px;color:#475569">김해시피클볼협회</div></div><div class="stat"><div><span>총 서명</span><br><b id="totalCount">0</b></div><div><span>클럽 수</span><br><b id="clubCount">0</b></div><div><span>최근 제출</span><br><b id="latestDate" style="font-size:15px">-</b></div></div><div class="toolbar"><button class="smallBtn primary" id="refreshBtn">새로고침</button><button class="smallBtn" id="csvBtn">CSV 다운로드</button><button class="smallBtn" id="printBtn">인쇄/PDF 저장</button><button class="smallBtn danger" id="logoutBtn">관리자 닫기</button></div><div class="tableWrap"><table class="table"><thead><tr><th>순번</th><th>클럽</th><th>성명</th><th>동의일시</th><th>서명</th><th>관리</th></tr></thead><tbody id="tbody"></tbody></table></div></div><div id="adminMsg" class="msg"></div></div></div>
+  <div class="modal" id="adminModal"><div class="modalBox"><div class="modalTop"><h2 style="margin:0">관리자 취합 화면</h2><button class="x" id="closeAdmin">×</button></div><div id="loginBox"><label for="adminPw">관리자 비밀번호</label><input class="input" id="adminPw" type="password" placeholder="관리자 비밀번호 입력"><button class="submit" id="adminLogin" type="button">확인</button><div class="hint">초기 비밀번호는 0000이며, 로그인 후 관리자 화면에서 변경할 수 있습니다.</div></div><div id="adminPanel" class="hidden"><div class="printOnly" style="display:none;text-align:center;margin:0 0 18px"><h1 style="font-size:24px;margin:0 0 8px">김해시피클볼협회 김해시체육회 회원종목단체 가입 동의 서명부</h1><div style="font-size:13px;color:#475569">김해시피클볼협회</div></div><div class="stat"><div><span>총 서명</span><br><b id="totalCount">0</b></div><div><span>클럽 수</span><br><b id="clubCount">0</b></div><div><span>최근 제출</span><br><b id="latestDate" style="font-size:15px">-</b></div></div><div class="toolbar"><button class="smallBtn primary" id="refreshBtn">새로고침</button><button class="smallBtn" id="csvBtn">CSV 다운로드</button><button class="smallBtn" id="printBtn">인쇄/PDF 저장</button><button class="smallBtn" id="changePwBtn">비밀번호 변경</button><button class="smallBtn danger" id="logoutBtn">관리자 닫기</button></div>
+<div id="changePwBox" class="hidden" style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:16px;padding:14px;margin:10px 0 14px">
+  <div style="font-weight:950;margin-bottom:8px">관리자 비밀번호 변경</div>
+  <div class="grid">
+    <div><label for="currentPw">현재 비밀번호</label><input class="input" id="currentPw" type="password" autocomplete="current-password" placeholder="현재 비밀번호"></div>
+    <div><label for="newPw">새 비밀번호</label><input class="input" id="newPw" type="password" autocomplete="new-password" placeholder="새 비밀번호 (4자 이상)"></div>
+  </div>
+  <label for="newPwConfirm">새 비밀번호 확인</label>
+  <input class="input" id="newPwConfirm" type="password" autocomplete="new-password" placeholder="새 비밀번호 다시 입력">
+  <div class="toolbar" style="margin-bottom:0">
+    <button class="smallBtn primary" id="savePwBtn" type="button">변경 저장</button>
+    <button class="smallBtn" id="cancelPwBtn" type="button">취소</button>
+  </div>
+  <div class="hint">변경된 비밀번호는 Firebase에 저장되어 다른 기기에서도 동일하게 적용됩니다.</div>
+</div><div class="tableWrap"><table class="table"><thead><tr><th>순번</th><th>클럽</th><th>성명</th><th>동의일시</th><th>서명</th><th>관리</th></tr></thead><tbody id="tbody"></tbody></table></div></div><div id="adminMsg" class="msg"></div></div></div>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <!-- picklesign-2e198 프로젝트 -->
   <script>
     const firebaseConfig = {apiKey:"AIzaSyAoUlrKDBfNok2ABnRRa2oCT62S0rA51Nw",authDomain:"picklesign-2e198.firebaseapp.com",projectId:"picklesign-2e198",storageBucket:"picklesign-2e198.firebasestorage.app",messagingSenderId:"1027838431513",appId:"1:1027838431513:web:d16defbb8ec3c28807b588"};
-    const ADMIN_PASSWORD="0000";
+    const DEFAULT_ADMIN_PASSWORD="0000";
+    const ADMIN_CONFIG_DOC="adminConfig/main";
+    let adminPassword=DEFAULT_ADMIN_PASSWORD;
     const COLLECTION_NAME="pickleballConsentSignatures";
     const CLUBS=["율하 피클볼","장유 피클볼","진례모던 피클볼","김해피클볼 클럽"];
     const CONSENT_TEXT="김해시피클볼협회의 김해시체육회 회원종목단체 가입 및 관련 행정 절차를 위해 본인의 성명, 소속 클럽명, 전자서명이 서명부와 제출자료에 활용되는 것에 동의합니다.";
     firebase.initializeApp(firebaseConfig);
     const db=firebase.firestore();
+    async function loadAdminPassword(){
+      try{
+        const doc=await db.doc(ADMIN_CONFIG_DOC).get();
+        if(doc.exists && doc.data() && typeof doc.data().password==='string' && doc.data().password.length>=4){
+          adminPassword=doc.data().password;
+        }else{
+          adminPassword=DEFAULT_ADMIN_PASSWORD;
+        }
+      }catch(err){
+        console.warn('관리자 비밀번호 설정 불러오기 실패, 기본값 사용',err);
+        adminPassword=DEFAULT_ADMIN_PASSWORD;
+      }
+    }
+    loadAdminPassword();
+
     db.settings({ignoreUndefinedProperties:true});
     const $=id=>document.getElementById(id); const userMsg=$('userMsg'), adminMsg=$('adminMsg'); let rows=[];
     function showMsg(el,text,type='info'){el.className='msg '+type;el.textContent=text} function clearMsg(el){el.className='msg';el.textContent=''}
@@ -38,12 +69,56 @@
     ['mousedown','touchstart'].forEach(ev=>canvas.addEventListener(ev,startDraw,{passive:false})); ['mousemove','touchmove'].forEach(ev=>canvas.addEventListener(ev,moveDraw,{passive:false})); ['mouseup','mouseleave','touchend','touchcancel'].forEach(ev=>canvas.addEventListener(ev,endDraw)); window.addEventListener('resize',resizeCanvas); resizeCanvas(); $('clearSig').onclick=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);hasSig=false};
     function withTimeout(promise, ms=20000){return Promise.race([promise,new Promise((_,rej)=>setTimeout(()=>rej(new Error('요청 시간이 초과되었습니다. Firestore 규칙/DB/배포주소를 확인하세요.')),ms))])}
     $('signForm').addEventListener('submit',async e=>{e.preventDefault();clearMsg(userMsg);const club=$('club').value.trim(), name=$('name').value.trim(); if(!CLUBS.includes(club))return showMsg(userMsg,'클럽을 선택해 주세요.','err'); if(!name)return showMsg(userMsg,'성명을 입력해 주세요.','err'); if(!$('agree').checked)return showMsg(userMsg,'동의 체크가 필요합니다.','err'); if(!hasSig)return showMsg(userMsg,'전자서명을 입력해 주세요.','err'); $('submitBtn').disabled=true; $('submitBtn').textContent='제출 중...'; try{await withTimeout(db.collection(COLLECTION_NAME).add({club,name,consentText:CONSENT_TEXT,signatureDataUrl:canvas.toDataURL('image/png'),createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),userAgent:navigator.userAgent,pageUrl:location.href}),20000); $('signForm').reset(); ctx.clearRect(0,0,canvas.width,canvas.height); hasSig=false; showMsg(userMsg,'제출 완료되었습니다. 감사합니다.','ok')}catch(err){console.error(err); showMsg(userMsg,'저장 실패: '+(err && err.message ? err.message : err),'err')} finally{$('submitBtn').disabled=false; $('submitBtn').textContent='동의 서명 제출'}});
-    $('openAdmin').onclick=()=>{$('adminModal').classList.add('show');$('adminPw').focus()}; $('closeAdmin').onclick=()=>$('adminModal').classList.remove('show'); $('logoutBtn').onclick=()=>{$('adminPanel').classList.add('hidden');$('loginBox').classList.remove('hidden');$('adminPw').value=''};
-    $('adminLogin').onclick=async()=>{clearMsg(adminMsg); if($('adminPw').value!==ADMIN_PASSWORD)return showMsg(adminMsg,'비밀번호가 맞지 않습니다.','err'); $('loginBox').classList.add('hidden');$('adminPanel').classList.remove('hidden'); await loadRows()}; $('refreshBtn').onclick=loadRows; $('printBtn').onclick=()=>window.print();
+    $('openAdmin').onclick=()=>{$('adminModal').classList.add('show');$('adminPw').focus()}; $('closeAdmin').onclick=()=>$('adminModal').classList.remove('show'); $('logoutBtn').onclick=()=>{$('adminPanel').classList.add('hidden');$('loginBox').classList.remove('hidden');$('changePwBox').classList.add('hidden');$('adminPw').value=''};
+    $('adminLogin').onclick=async()=>{clearMsg(adminMsg); if($('adminPw').value!==adminPassword)return showMsg(adminMsg,'비밀번호가 맞지 않습니다.','err'); $('loginBox').classList.add('hidden');$('adminPanel').classList.remove('hidden'); await loadRows()}; $('refreshBtn').onclick=loadRows; $('printBtn').onclick=()=>window.print();
     async function loadRows(){clearMsg(adminMsg);showMsg(adminMsg,'불러오는 중...','info'); try{const snap=await withTimeout(db.collection(COLLECTION_NAME).orderBy('createdAt','asc').get(),20000); rows=snap.docs.map((d,i)=>({id:d.id,no:i+1,...d.data()})); renderRows(); clearMsg(adminMsg)}catch(err){console.error(err); showMsg(adminMsg,'불러오기 실패: '+(err.message||err),'err')}}
     function renderRows(){$('totalCount').textContent=rows.length; $('clubCount').textContent=new Set(rows.map(r=>r.club)).size; $('latestDate').textContent=rows.length?formatDate(rows[rows.length-1].createdAt):'-'; $('tbody').innerHTML=rows.map(r=>`<tr><td>${r.no}</td><td><select class="input" style="height:38px;min-width:150px" id="club_${r.id}">${clubOptions(r.club)}</select></td><td><input class="input" style="height:38px;min-width:110px" id="name_${r.id}" value="${escapeHtml(r.name)}"></td><td>${formatDate(r.createdAt)}</td><td><img class="sigImg" src="${r.signatureDataUrl||''}" alt="서명"></td><td><button class="smallBtn" onclick="saveRow('${r.id}')">수정</button> <button class="smallBtn danger" onclick="deleteRow('${r.id}')">삭제</button></td></tr>`).join('')||'<tr><td colspan="6">아직 제출된 서명이 없습니다.</td></tr>'}
     window.saveRow=async id=>{try{const club=$(`club_${id}`).value.trim(), name=$(`name_${id}`).value.trim(); if(!CLUBS.includes(club)||!name)return showMsg(adminMsg,'클럽과 성명을 확인해 주세요.','err'); await withTimeout(db.collection(COLLECTION_NAME).doc(id).update({club,name,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),20000); showMsg(adminMsg,'수정 완료되었습니다.','ok'); await loadRows()}catch(err){console.error(err);showMsg(adminMsg,'수정 실패: '+(err.message||err),'err')}};
     window.deleteRow=async id=>{if(!confirm('이 서명 기록을 삭제할까요?'))return; try{await withTimeout(db.collection(COLLECTION_NAME).doc(id).delete(),20000); showMsg(adminMsg,'삭제 완료되었습니다.','ok'); await loadRows()}catch(err){console.error(err);showMsg(adminMsg,'삭제 실패: '+(err.message||err),'err')}};
+    
+    $('changePwBtn').onclick=()=>{
+      $('changePwBox').classList.remove('hidden');
+      $('currentPw').value='';
+      $('newPw').value='';
+      $('newPwConfirm').value='';
+      $('currentPw').focus();
+    };
+    $('cancelPwBtn').onclick=()=>{
+      $('changePwBox').classList.add('hidden');
+      $('currentPw').value='';
+      $('newPw').value='';
+      $('newPwConfirm').value='';
+    };
+    $('savePwBtn').onclick=async()=>{
+      clearMsg(adminMsg);
+      const current=$('currentPw').value;
+      const next=$('newPw').value.trim();
+      const confirmPw=$('newPwConfirm').value.trim();
+      if(current!==adminPassword) return showMsg(adminMsg,'현재 비밀번호가 맞지 않습니다.','err');
+      if(next.length<4) return showMsg(adminMsg,'새 비밀번호는 4자 이상으로 설정해 주세요.','err');
+      if(next!==confirmPw) return showMsg(adminMsg,'새 비밀번호 확인이 일치하지 않습니다.','err');
+      if(next===adminPassword) return showMsg(adminMsg,'현재 비밀번호와 다른 비밀번호를 입력해 주세요.','err');
+      try{
+        $('savePwBtn').disabled=true;
+        await withTimeout(db.doc(ADMIN_CONFIG_DOC).set({
+          password:next,
+          updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+        },{merge:true}),20000);
+        adminPassword=next;
+        $('changePwBox').classList.add('hidden');
+        $('currentPw').value='';
+        $('newPw').value='';
+        $('newPwConfirm').value='';
+        $('adminPw').value='';
+        showMsg(adminMsg,'관리자 비밀번호가 변경되었습니다. 다음 로그인부터 새 비밀번호를 사용하세요.','ok');
+      }catch(err){
+        console.error(err);
+        showMsg(adminMsg,'비밀번호 변경 실패: '+(err.message||err),'err');
+      }finally{
+        $('savePwBtn').disabled=false;
+      }
+    };
+
     $('csvBtn').onclick=()=>{const header=['순번','클럽','성명','동의일시','동의문구']; const body=rows.map(r=>[r.no,r.club,r.name,formatDate(r.createdAt),CONSENT_TEXT]); const csv=[header,...body].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'); const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='김해시피클볼협회_김해시체육회_회원종목단체가입_동의서명부.csv'; a.click(); URL.revokeObjectURL(a.href)};
   </script>
 </body>
