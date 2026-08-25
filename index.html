@@ -44,21 +44,24 @@
     const db=firebase.firestore();
     async function loadAdminPassword(){
       try{
+        const localPw=localStorage.getItem('pickleballAdminPassword');
+        if(localPw && localPw.length>=4) adminPassword=localPw;
+      }catch(_){}
+      try{
         const doc=await db.doc(ADMIN_CONFIG_DOC).get();
         if(doc.exists && doc.data() && typeof doc.data().password==='string' && doc.data().password.length>=4){
           adminPassword=doc.data().password;
-        }else{
-          adminPassword=DEFAULT_ADMIN_PASSWORD;
+          try{ localStorage.setItem('pickleballAdminPassword', adminPassword); }catch(_){}
         }
       }catch(err){
-        console.warn('관리자 비밀번호 설정 불러오기 실패, 기본값 사용',err);
-        adminPassword=DEFAULT_ADMIN_PASSWORD;
+        console.warn('관리자 비밀번호 Firebase 설정 불러오기 실패, 기본/로컬값으로 계속 실행',err);
       }
     }
-    loadAdminPassword();
-
-    db.settings({ignoreUndefinedProperties:true});
-    const $=id=>document.getElementById(id); const userMsg=$('userMsg'), adminMsg=$('adminMsg'); let rows=[];
+    loadAdminPassword().catch(err=>{
+      console.warn('관리자 비밀번호 초기화 실패 - 기본 비밀번호로 계속 실행합니다.', err);
+      adminPassword=DEFAULT_ADMIN_PASSWORD;
+    });
+const $=id=>document.getElementById(id); const userMsg=$('userMsg'), adminMsg=$('adminMsg'); let rows=[];
     function showMsg(el,text,type='info'){el.className='msg '+type;el.textContent=text} function clearMsg(el){el.className='msg';el.textContent=''}
     function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
     function formatDate(v){const d=v&&v.toDate?v.toDate():(v?new Date(v):null); if(!d||Number.isNaN(d.getTime())) return '-'; return d.toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}
@@ -100,17 +103,31 @@
       if(next===adminPassword) return showMsg(adminMsg,'현재 비밀번호와 다른 비밀번호를 입력해 주세요.','err');
       try{
         $('savePwBtn').disabled=true;
-        await withTimeout(db.doc(ADMIN_CONFIG_DOC).set({
-          password:next,
-          updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-        },{merge:true}),20000);
-        adminPassword=next;
-        $('changePwBox').classList.add('hidden');
-        $('currentPw').value='';
-        $('newPw').value='';
-        $('newPwConfirm').value='';
-        $('adminPw').value='';
-        showMsg(adminMsg,'관리자 비밀번호가 변경되었습니다. 다음 로그인부터 새 비밀번호를 사용하세요.','ok');
+        try{
+          await withTimeout(db.doc(ADMIN_CONFIG_DOC).set({
+            password:next,
+            updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+          },{merge:true}),20000);
+          adminPassword=next;
+          try{ localStorage.setItem('pickleballAdminPassword', next); }catch(_){}
+          $('changePwBox').classList.add('hidden');
+          $('currentPw').value='';
+          $('newPw').value='';
+          $('newPwConfirm').value='';
+          $('adminPw').value='';
+          showMsg(adminMsg,'관리자 비밀번호가 변경되었습니다.','ok');
+        }catch(saveErr){
+          // Fallback: keep site operational even if Firestore rules do not allow adminConfig yet.
+          adminPassword=next;
+          try{ localStorage.setItem('pickleballAdminPassword', next); }catch(_){}
+          $('changePwBox').classList.add('hidden');
+          $('currentPw').value='';
+          $('newPw').value='';
+          $('newPwConfirm').value='';
+          $('adminPw').value='';
+          console.warn('Firestore 비밀번호 저장 실패 - 이 기기에는 저장했습니다.', saveErr);
+          showMsg(adminMsg,'비밀번호를 이 기기에 저장했습니다. Firebase 권한 설정 전에는 다른 기기와 자동 공유되지 않습니다.','info');
+        }
       }catch(err){
         console.error(err);
         showMsg(adminMsg,'비밀번호 변경 실패: '+(err.message||err),'err');
